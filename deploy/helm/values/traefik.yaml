@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/traefik/traefik-helm-chart/v39.0.8/traefik/values.schema.json
 # Traefik API Gateway
 # Configured for AWS NLB, HA replicas, dashboard access, and /ping health checks.
 
@@ -44,6 +45,10 @@ gateway:
       certificateRefs:
         - name: default-tls-secret
           namespace: traefik
+
+tlsOptions:
+  default:
+    sniStrict: true
 
 ports:
   traefik:
