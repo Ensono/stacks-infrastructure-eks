@@ -1,3 +1,4 @@
+---
 version: 2
 updates:
   - package-ecosystem: terraform
@@ -27,3 +28,18 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 5
+    rebase-strategy: disabled
+    reviewers:
+      - Ensono/dependency-management
+    groups:
+      low-risk:
+        update-types:
+          - "minor"
+          - "patch"

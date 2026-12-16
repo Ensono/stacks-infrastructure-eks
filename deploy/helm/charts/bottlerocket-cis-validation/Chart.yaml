@@ -1,3 +1,4 @@
+---
 apiVersion: v2
 name: bottlerocket-cis-validation
 description: A cronjob that runs every midnight to validate the CIS benchmark on Bottlerocket nodes

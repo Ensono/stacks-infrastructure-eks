@@ -1,3 +1,4 @@
+---
 pipeline:
   - type: gha
     files:

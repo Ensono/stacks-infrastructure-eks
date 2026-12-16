@@ -1,3 +1,4 @@
+---
 apiVersion: v2
 name: kyverno-policies
 description: Cluster policies to enforce best practices and security policies

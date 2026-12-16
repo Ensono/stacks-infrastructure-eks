@@ -1,3 +1,4 @@
+---
 controller:
   serviceAccount:
     name: "${env:AWS_EBS_CSI_DRIVER_SERVICE_ACCOUNT_NAME}"

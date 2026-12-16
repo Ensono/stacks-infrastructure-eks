@@ -1,3 +1,4 @@
+---
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -11,7 +12,7 @@ metadata:
     policies.kyverno.io/description: >-
       HostPath volumes let Pods use host directories and volumes in containers.
       Using host resources can be used to access shared data or escalate privileges
-      and should not be allowed. This policy ensures no hostPath volumes are in use.      
+      and should not be allowed. This policy ensures no hostPath volumes are in use.
 spec:
   validationFailureAction: {{ .Values.validationFailureAction }}
   background: true
@@ -31,7 +32,7 @@ spec:
             - bottlerocket-cis-validation
       validate:
         message: >-
-          HostPath volumes are forbidden. The field spec.volumes[*].hostPath must be unset.          
+          HostPath volumes are forbidden. The field spec.volumes[*].hostPath must be unset.
         pattern:
           spec:
             =(volumes):
