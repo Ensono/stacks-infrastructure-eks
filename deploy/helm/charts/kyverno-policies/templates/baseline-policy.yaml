@@ -1,3 +1,4 @@
+---
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -13,7 +14,7 @@ metadata:
       most basic and important steps that can be taken to secure Pods. Beginning
       with Kyverno 1.8, an entire profile may be assigned to the cluster through a
       single rule. This policy configures the baseline profile through the latest
-      version of the Pod Security Standards cluster wide.      
+      version of the Pod Security Standards cluster wide.
 spec:
   background: true
   validationFailureAction: {{ .Values.validationFailureAction }}

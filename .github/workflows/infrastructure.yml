@@ -1,3 +1,4 @@
+---
 name: air.stacks-infrastructure-eks
 
 on:
@@ -15,7 +16,7 @@ env:
   #   AWS_SECRET_ACCESS_KEY
   #   AWS_TF_STATE_BUCKET
   CLOUD_PROVIDER: "aws"
-  EirctlVersion: '0.10.0'
+  EirctlVersion: 'v0.11.64'
 
   # TENV
   TENV_AUTO_INSTALL: true
@@ -109,7 +110,7 @@ jobs:
   Lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
 
@@ -137,7 +138,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: nonprod
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Set environment variables
         run: |
@@ -233,7 +234,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: prod
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Set environment variables
         run: |
@@ -330,32 +331,39 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
 
-      - name: Install GitVersion
-        uses: gittools/actions/gitversion/setup@v3.0
+      - name: Install .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
-          versionSpec: '5.x'
+          dotnet-version: '10.0.x'
+
+      - name: Install GitVersion
+        uses: gittools/actions/gitversion/setup@389fe43e6b0189b98c40c43553070ac029304635  # v5.0.0
+        with:
+          versionSpec: '7.0.1'
 
       - name: Set SemVer Version
-        uses: gittools/actions/gitversion/execute@v3.0
+        uses: gittools/actions/gitversion/execute@389fe43e6b0189b98c40c43553070ac029304635  # v5.0.0
         id: gitversion
+        with:
+          disableCache: true
 
       - name: Tag repo
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
           echo "REVISION  -> $GITHUB_SHA"
-          echo "VERSION -> ${{ steps.gitversion.outputs.semVer }}"
-          git tag -a "v${{ steps.gitversion.outputs.semVer }}" -m "ci tag release" $GITHUB_SHA
-          git push origin "v${{ steps.gitversion.outputs.semVer }}"
+          echo "VERSION -> ${{ steps.gitversion.outputs.majorMinorPatch }}"
+          git tag -a "v${{ steps.gitversion.outputs.majorMinorPatch }}" -m "ci tag release" $GITHUB_SHA
+          git push origin "v${{ steps.gitversion.outputs.majorMinorPatch }}"
 
       - name: Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
         with:
-          tag_name: v${{ steps.gitversion.outputs.semVer }}
+          tag_name: v${{ steps.gitversion.outputs.majorMinorPatch }}
           generate_release_notes: true
           token: ${{ secrets.GITHUB_TOKEN }}
           prerelease: false

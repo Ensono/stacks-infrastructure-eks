@@ -1,3 +1,4 @@
+---
 version: 2
 updates:
   - package-ecosystem: terraform
@@ -18,12 +19,31 @@ updates:
       prefix: chore
       include: scope
     groups:
-      terraform:
+      low-risk:
         applies-to: version-updates
         patterns:
           - "*"
-        group-by: dependency-name
-      terraform-security:
-        applies-to: security-updates
+        update-types:
+          - minor
+          - patch
+      high-risk:
+        applies-to: version-updates
         patterns:
           - "*"
+        update-types:
+          - major
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 5
+    rebase-strategy: disabled
+    reviewers:
+      - Ensono/dependency-management
+    groups:
+      low-risk:
+        update-types:
+          - "minor"
+          - "patch"

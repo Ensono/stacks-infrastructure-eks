@@ -1,3 +1,4 @@
+---
 acme:
   email: ${env:CERT_MANAGER_EMAIL_ADDRESS}
 

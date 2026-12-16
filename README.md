@@ -2,6 +2,12 @@
 
 BREAKING CHANGE: `external-dns` chart has moved away from the Bitnami chart to the Kubernetes SIG chart. If migrating upwards the Bitnami Helm Chart should be removed from the cluster manually.
 
+## Release versioning
+
+GitVersion uses the highest conventional-commit bump since the last reachable release tag, including matching merge commit messages. Squash merges do not preserve individual PR commits, so their resulting commit message determines the bump. Release tags on another history do not establish the version baseline for `main`.
+
+GitVersion applies the same increments before 1.0.0: breaking changes bump the major component, features bump the minor component, and fixes bump the patch component.
+
 ## Kyverno Admission Controller
 This repository includes Kyverno which is deployed within the EKS cluster.
 Kyverno is a policy engine designed for cloud native platform engineering teams. It enables security, automation, compliance, and governance using policy-as-code. 

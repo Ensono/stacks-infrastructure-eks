@@ -1,3 +1,4 @@
+---
 # A map from Terraform Outputs in the following structure:
 # {
 #   "administrators": {

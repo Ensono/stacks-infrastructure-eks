@@ -1,3 +1,4 @@
+---
 apiVersion: v2
 name: aws-auth-configmap
 description: Configmap for AWS Cluster Auth

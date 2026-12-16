@@ -1,3 +1,4 @@
+---
 charts:
   - name: aws-auth-config
     namespace: kube-system

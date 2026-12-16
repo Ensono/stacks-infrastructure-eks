@@ -1,3 +1,4 @@
+---
 apiVersion: v2
 name: cert-manager-default-tls
 description: Extra Resources needed to generate a default certificate for traefik to use

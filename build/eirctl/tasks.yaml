@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Ensono/eirctl/refs/heads/main/schemas/schema_v1.json
 
+---
 tasks:
   lint:commits:
     context: committed
@@ -10,16 +11,39 @@ tasks:
         git config --global safe.directory '*'
         if [ ! -f /eirctl/.eirctl/committed ]; then
           echo "Downloading committed binary..."
-          wget -qO- https://github.com/crate-ci/committed/releases/download/v1.1.11/committed-v1.1.11-x86_64-unknown-linux-musl.tar.gz \
+          wget -qO- https://github.com/crate-ci/committed/releases/download/v1.1.12/committed-v1.1.12-x86_64-unknown-linux-musl.tar.gz \
             | tar xz -C /tmp
           install -m 755 /tmp/committed /eirctl/.eirctl/committed
         fi
         if [ -n "$GITHUB_BASE_REF" ]; then
-          RANGE="HEAD^1..HEAD^2"
+          BASE="HEAD^1"
+          TIP="HEAD^2"
         else
-          RANGE="origin/main..HEAD"
+          BASE="origin/main"
+          TIP="HEAD"
         fi
-        /eirctl/.eirctl/committed $RANGE --no-merge-commit
+        BASE=$(git merge-base "$BASE" "$TIP") || exit 1
+        COMMITS=$(git rev-list --no-merges "$BASE..$TIP") || exit 1
+        REF_FORMAT=$(git rev-parse --show-ref-format) || exit 1
+        if [ "$REF_FORMAT" = "reftable" ] && [ -n "$COMMITS" ]; then
+          # committed's libgit2 cannot open reftable refs; share objects with a temporary files-format repo.
+          REPO_ROOT=$(git rev-parse --show-toplevel) || exit 1
+          OBJECTS=$(git rev-parse --path-format=absolute --git-path objects) || exit 1
+          TEMP_REPO=$(mktemp -d) || exit 1
+          trap 'rm -rf "$TEMP_REPO"' EXIT
+          git init --quiet --ref-format=files "$TEMP_REPO" || exit 1
+          printf '%s\n' "$OBJECTS" > "$TEMP_REPO/.git/objects/info/alternates" || exit 1
+        fi
+        STATUS=0
+        for COMMIT in $COMMITS; do
+          if [ "$REF_FORMAT" = "reftable" ]; then
+            /eirctl/.eirctl/committed "$COMMIT" --no-merge-commit \
+              --work-tree "$TEMP_REPO" --config "$REPO_ROOT/committed.toml" || STATUS=1
+          else
+            /eirctl/.eirctl/committed "$COMMIT" --no-merge-commit || STATUS=1
+          fi
+        done
+        exit "$STATUS"
 
   image-pull:
     context: powershell
